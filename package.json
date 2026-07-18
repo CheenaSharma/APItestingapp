@@ -1,0 +1,12 @@
+{
+  "name": "rest-api-tester",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Deployable CRUD REST API for practicing Playwright API testing (GET/POST/PUT/DELETE).",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.47.0"
+  }
+}

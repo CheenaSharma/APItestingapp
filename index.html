@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>REST API Tester</title>
+<style>
+  :root {
+    --bg: #0f1420;
+    --panel: #171d2b;
+    --border: #2a3346;
+    --text: #e7ecf5;
+    --muted: #8b95ab;
+    --accent: #4f8cff;
+    --get: #3aa66f;
+    --post: #4f8cff;
+    --put: #d9a441;
+    --delete: #d9534f;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: 24px;
+  }
+  header { max-width: 960px; margin: 0 auto 24px; }
+  header h1 { margin: 0 0 4px; font-size: 1.6rem; }
+  header p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  main { max-width: 960px; margin: 0 auto; display: grid; gap: 16px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    color: #0f1420;
+  }
+  .badge.get { background: var(--get); }
+  .badge.post { background: var(--post); }
+  .badge.put { background: var(--put); }
+  .badge.delete { background: var(--delete); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  input, textarea {
+    background: #0d1219;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+  }
+  input { flex: 1; min-width: 140px; }
+  textarea { width: 100%; min-height: 70px; resize: vertical; }
+  button {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 9px 16px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover { opacity: 0.9; }
+  button.danger { background: var(--delete); }
+  pre {
+    background: #0d1219;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 0;
+    min-height: 20px;
+  }
+  .status { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); margin-bottom: 6px; }
+  .status.ok { color: var(--get); }
+  .status.err { color: var(--delete); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>REST API Tester</h1>
+  <p>Live CRUD endpoints for practicing GET / POST / PUT / DELETE requests with Playwright's API testing tools.</p>
+</header>
+
+<main>
+
+  <section class="card">
+    <h2><span class="badge get">GET</span> /api/items — list all items</h2>
+    <div class="row">
+      <button id="get-all-btn" data-testid="get-all-btn">Send GET</button>
+    </div>
+    <div class="status" id="get-all-status" data-testid="get-all-status"></div>
+    <pre id="get-all-response" data-testid="get-all-response"></pre>
+  </section>
+
+  <section class="card">
+    <h2><span class="badge get">GET</span> /api/items/:id — fetch one item</h2>
+    <div class="row">
+      <input id="get-one-id" data-testid="get-one-id-input" placeholder="id, e.g. 1" value="1" />
+      <button id="get-one-btn" data-testid="get-one-btn">Send GET</button>
+    </div>
+    <div class="status" id="get-one-status" data-testid="get-one-status"></div>
+    <pre id="get-one-response" data-testid="get-one-response"></pre>
+  </section>
+
+  <section class="card">
+    <h2><span class="badge post">POST</span> /api/items — create an item</h2>
+    <div class="row">
+      <input id="post-name" data-testid="post-name-input" placeholder="name" value="New Widget" />
+      <input id="post-description" data-testid="post-description-input" placeholder="description" value="Created via POST" />
+      <input id="post-price" data-testid="post-price-input" placeholder="price" value="24.99" />
+    </div>
+    <div class="row">
+      <button id="post-btn" data-testid="post-btn">Send POST</button>
+    </div>
+    <div class="status" id="post-status" data-testid="post-status"></div>
+    <pre id="post-response" data-testid="post-response"></pre>
+  </section>
+
+  <section class="card">
+    <h2><span class="badge put">PUT</span> /api/items/:id — update an item</h2>
+    <div class="row">
+      <input id="put-id" data-testid="put-id-input" placeholder="id" value="1" />
+      <input id="put-name" data-testid="put-name-input" placeholder="name" value="Widget A (updated)" />
+      <input id="put-description" data-testid="put-description-input" placeholder="description" value="Updated via PUT" />
+      <input id="put-price" data-testid="put-price-input" placeholder="price" value="12.5" />
+    </div>
+    <div class="row">
+      <button id="put-btn" data-testid="put-btn">Send PUT</button>
+    </div>
+    <div class="status" id="put-status" data-testid="put-status"></div>
+    <pre id="put-response" data-testid="put-response"></pre>
+  </section>
+
+  <section class="card">
+    <h2><span class="badge delete">DELETE</span> /api/items/:id — delete an item</h2>
+    <div class="row">
+      <input id="delete-id" data-testid="delete-id-input" placeholder="id" value="2" />
+      <button id="delete-btn" class="danger" data-testid="delete-btn">Send DELETE</button>
+    </div>
+    <div class="status" id="delete-status" data-testid="delete-status"></div>
+    <pre id="delete-response" data-testid="delete-response"></pre>
+  </section>
+
+  <section class="card">
+    <h2>Custom request</h2>
+    <div class="row">
+      <select id="custom-method" data-testid="custom-method-select" style="padding:8px 10px; border-radius:6px; background:#0d1219; color:var(--text); border:1px solid var(--border); font-family: var(--mono);">
+        <option>GET</option>
+        <option>POST</option>
+        <option>PUT</option>
+        <option>DELETE</option>
+      </select>
+      <input id="custom-url" data-testid="custom-url-input" placeholder="/api/items" value="/api/items" />
+    </div>
+    <div class="row" style="flex-direction:column;">
+      <textarea id="custom-body" data-testid="custom-body-input" placeholder='{"name":"Custom"}'></textarea>
+    </div>
+    <div class="row">
+      <button id="custom-btn" data-testid="custom-btn">Send</button>
+    </div>
+    <div class="status" id="custom-status" data-testid="custom-status"></div>
+    <pre id="custom-response" data-testid="custom-response"></pre>
+  </section>
+
+</main>
+
+<script>
+  function setStatus(el, res) {
+    el.textContent = `${res.status} ${res.statusText}`;
+    el.className = "status " + (res.ok ? "ok" : "err");
+  }
+
+  async function send(method, url, bodyObj) {
+    const opts = { method, headers: {} };
+    if (bodyObj !== undefined) {
+      opts.headers["Content-Type"] = "application/json";
+      opts.body = JSON.stringify(bodyObj);
+    }
+    const res = await fetch(url, opts);
+    let data;
+    try { data = await res.json(); } catch (e) { data = null; }
+    return { res, data };
+  }
+
+  document.getElementById("get-all-btn").addEventListener("click", async () => {
+    const statusEl = document.getElementById("get-all-status");
+    const outEl = document.getElementById("get-all-response");
+    const { res, data } = await send("GET", "/api/items");
+    setStatus(statusEl, res);
+    outEl.textContent = JSON.stringify(data, null, 2);
+  });
+
+  document.getElementById("get-one-btn").addEventListener("click", async () => {
+    const id = document.getElementById("get-one-id").value.trim();
+    const statusEl = document.getElementById("get-one-status");
+    const outEl = document.getElementById("get-one-response");
+    const { res, data } = await send("GET", `/api/items/${id}`);
+    setStatus(statusEl, res);
+    outEl.textContent = JSON.stringify(data, null, 2);
+  });
+
+  document.getElementById("post-btn").addEventListener("click", async () => {
+    const body = {
+      name: document.getElementById("post-name").value,
+      description: document.getElementById("post-description").value,
+      price: parseFloat(document.getElementById("post-price").value) || 0,
+    };
+    const statusEl = document.getElementById("post-status");
+    const outEl = document.getElementById("post-response");
+    const { res, data } = await send("POST", "/api/items", body);
+    setStatus(statusEl, res);
+    outEl.textContent = JSON.stringify(data, null, 2);
+  });
+
+  document.getElementById("put-btn").addEventListener("click", async () => {
+    const id = document.getElementById("put-id").value.trim();
+    const body = {
+      name: document.getElementById("put-name").value,
+      description: document.getElementById("put-description").value,
+      price: parseFloat(document.getElementById("put-price").value) || 0,
+    };
+    const statusEl = document.getElementById("put-status");
+    const outEl = document.getElementById("put-response");
+    const { res, data } = await send("PUT", `/api/items/${id}`, body);
+    setStatus(statusEl, res);
+    outEl.textContent = JSON.stringify(data, null, 2);
+  });
+
+  document.getElementById("delete-btn").addEventListener("click", async () => {
+    const id = document.getElementById("delete-id").value.trim();
+    const statusEl = document.getElementById("delete-status");
+    const outEl = document.getElementById("delete-response");
+    const { res, data } = await send("DELETE", `/api/items/${id}`);
+    setStatus(statusEl, res);
+    outEl.textContent = JSON.stringify(data, null, 2);
+  });
+
+  document.getElementById("custom-btn").addEventListener("click", async () => {
+    const method = document.getElementById("custom-method").value;
+    const url = document.getElementById("custom-url").value.trim();
+    const bodyText = document.getElementById("custom-body").value.trim();
+    const statusEl = document.getElementById("custom-status");
+    const outEl = document.getElementById("custom-response");
+    let bodyObj;
+    if (bodyText && (method === "POST" || method === "PUT")) {
+      try { bodyObj = JSON.parse(bodyText); } catch (e) {
+        statusEl.textContent = "Invalid JSON body";
+        statusEl.className = "status err";
+        return;
+      }
+    }
+    const { res, data } = await send(method, url, bodyObj);
+    setStatus(statusEl, res);
+    outEl.textContent = JSON.stringify(data, null, 2);
+  });
+</script>
+
+</body>
+</html>
